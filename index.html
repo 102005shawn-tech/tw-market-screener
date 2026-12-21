@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>TWSE 全市場台股智選雷達</title>
+  <style>
+    :root {
+      --navy-950: #081828;
+      --navy-900: #0f2942;
+      --gold-500: #d97706;
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --border: #e2e8f0;
+      --tw-red: #dc2626;
+      --tw-green: #16a34a;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+    .topbar {
+      background: linear-gradient(135deg, var(--navy-950), var(--navy-900));
+      color: #fff;
+      padding: 14px 16px 0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,.2);
+    }
+    .topbar-inner, .container { max-width: 1120px; margin: 0 auto; }
+    .container { padding: 16px; }
+    .brand-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .brand-title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .badge { background: var(--gold-500); color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+    .nav-tabs { display: flex; overflow-x: auto; gap: 6px; padding-bottom: 2px; }
+    .nav-btn {
+      background: transparent; border: none; border-bottom: 3px solid transparent;
+      color: #cbd5e1; font-size: 14px; font-weight: 700; padding: 10px 14px;
+      cursor: pointer; white-space: nowrap;
+    }
+    .nav-btn.active { color: #fbbf24; border-bottom-color: #fbbf24; }
+    .disclaimer {
+      background: #fffbeb; border: 1px solid #f59e0b; color: #92400e;
+      border-radius: 12px; padding: 12px 14px; font-size: 13px; margin-bottom: 14px; line-height: 1.65;
+    }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(15,41,66,.06);
+    }
+    .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+    label.ctrl { display: flex; flex-direction: column; font-size: 12px; font-weight: 700; color: var(--text-sub); gap: 4px; }
+    input, select {
+      padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font-size: 14px; color: var(--text-main); background: #f8fafc;
+    }
+    .btn {
+      border: none; border-radius: 8px; padding: 9px 14px; font-size: 13px;
+      font-weight: 700; cursor: pointer; background: var(--navy-900); color: #fff;
+    }
+    .btn-outline { background: #fff; color: var(--navy-900); border: 1px solid #cbd5e1; }
+    .btn-danger { background: #fef2f2; color: var(--tw-red); border: 1px solid #fecaca; }
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #f1f5f9; text-align: left; }
+    th { background: #f8fafc; color: var(--text-sub); font-weight: 700; }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+    .up { color: var(--tw-red); font-weight: 700; }
+    .down { color: var(--tw-green); font-weight: 700; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .kpi-label { font-size: 12px; color: var(--text-sub); }
+    .kpi-val { font-size: 20px; font-weight: 800; color: var(--navy-900); margin-top: 2px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--navy-950); color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; transition: opacity .2s;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand-title">
+          <span>TWSE 全市場台股智選雷達</span>
+          <span class="badge" id="market-count-badge">載入中...</span>
+        </div>
+        <div id="data-updated-at" style="font-size:12px;color:#cbd5e1;">資料讀取中...</div>
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-btn active" id="btn-tab-screener" onclick="switchTab('screener')">🔎 全市場選股</button>
+        <button class="nav-btn" id="btn-tab-portfolio" onclick="switchTab('portfolio')">💼 模擬投組 (<span id="port-count">0</span>)</button>
+        <button class="nav-btn" id="btn-tab-compliance" onclick="switchTab('compliance')">🛡️ 合規與更新說明</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="disclaimer">
+      <strong>免責聲明：</strong>本平台為純公開資訊篩選與試算工具（零經手資金模式），資料來源為證交所（TWSE）與櫃買中心（TPEx）官方公開資料，非即時成交報價。所有數值與篩選結果僅供教學與研究參考，<strong>不構成任何投資建議、買賣要約或獲利保證</strong>。投資有風險，請自行查證公開資訊並審慎評估。
+    </div>
+
+    <!-- 分頁一：全市場選股 -->
+    <section id="panel-screener" class="tab-panel active">
+      <div class="card">
+        <h2 style="font-size:17px;">上市櫃全市場篩選（搜尋＋分頁防卡頓）</h2>
+        <div class="controls">
+          <label class="ctrl">搜尋代號或名稱
+            <input type="text" id="q-search" placeholder="例如 2330 或 台積電" oninput="resetPageAndRender()" />
+          </label>
+          <label class="ctrl">市場
+            <select id="q-market" onchange="resetPageAndRender()">
+              <option value="all">全部（上市＋上櫃）</option>
+              <option value="上市">僅上市 (TWSE)</option>
+              <option value="上櫃">僅上櫃 (TPEx)</option>
+            </select>
+          </label>
+          <label class="ctrl">最低殖利率 (%)
+            <input type="number" id="q-yield" min="0" step="0.5" value="0" oninput="resetPageAndRender()" />
+          </label>
+          <label class="ctrl">最高股價淨值比 (P/B)
+            <input type="number" id="q-pb" min="0" step="0.5" placeholder="不限" oninput="resetPageAndRender()" />
+          </label>
+          <label class="ctrl">排序方式
+            <select id="q-sort" onchange="resetPageAndRender()">
+              <option value="code">股票代號（由小到大）</option>
+              <option value="yieldDesc">殖利率（由高到低）</option>
+              <option value="pbAsc">股價淨值比 P/B（由低到高）</option>
+              <option value="priceAsc">股價（由低到高）</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>代號</th>
+                <th>名稱</th>
+                <th class="text-center">市場</th>
+                <th class="text-right">收盤價</th>
+                <th class="text-right">P/E</th>
+                <th class="text-right">P/B</th>
+                <th class="text-right">殖利率 (%)</th>
+                <th class="text-center">操作</th>
+              </tr>
+            </thead>
+            <tbody id="stocks-tbody"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span id="pager-info">共 0 檔</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button class="btn btn-outline" onclick="changePage(-1)">上一頁</button>
+            <span id="page-indicator">1 / 1</span>
+            <button class="btn btn-outline" onclick="changePage(1)">下一頁</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁二：模擬投組 (localStorage 持久化) -->
+    <section id="panel-portfolio" class="tab-panel">
+      <div class="kpi-grid" id="port-kpis"></div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
+          <h2 style="font-size:17px;">我的模擬投資組合（自動儲存於瀏覽器）</h2>
+          <button class="btn btn-danger" onclick="clearPortfolio()">清空投組</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>代號 / 名稱</th>
+                <th class="text-right">參考價</th>
+                <th class="text-center">股數</th>
+                <th class="text-right">投入成本</th>
+                <th class="text-right">預估年股息</th>
+                <th class="text-center">移除</th>
+              </tr>
+            </thead>
+            <tbody id="port-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁三：合規與更新說明 -->
+    <section id="panel-compliance" class="tab-panel">
+      <div class="card" style="line-height:1.8;font-size:14px;">
+        <h2 style="font-size:17px;margin-bottom:8px;">合法性、安全性與自動化更新說明</h2>
+        <p><strong>1. 法令遵循：</strong>本工具僅讀取證交所與櫃買中心官方免費 OpenAPI 公開資訊，無代操、無經手資金、無自動下單或自動扣款功能，符合臺灣《銀行法》與《證券交易法》之純資訊服務邊界。</p>
+        <p><strong>2. 資安設計：</strong>前端所有動態文字均經過 HTML 跳脫（<code>escHtml</code>）防範 XSS；無任何第三方追蹤器或不明外部腳本；投組僅儲存於使用者本機瀏覽器 <code>localStorage</code>。</p>
+        <p><strong>3. 如何更新為完整上市＋上櫃台股：</strong>在終端機執行 <code>python scripts/update_all_twse.py</code>，或上傳至 GitHub 後啟用內建的 <code>.github/workflows/update_stocks.yml</code>，即可每日自動產生最新全市場 <code>data/stocks_index.json</code>。</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const PAGE_SIZE = 30;
+    let allStocks = [];
+    let currentPage = 1;
+    let portfolio = loadPortfolio();
+
+    function escHtml(val) {
+      return String(val ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function loadPortfolio() {
+      try {
+        const raw = localStorage.getItem('twse_radar_portfolio_v1');
+        const parsed = JSON.parse(raw || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch { return []; }
+    }
+
+    function savePortfolio() {
+      try { localStorage.setItem('twse_radar_portfolio_v1', JSON.stringify(portfolio)); } catch {}
+      document.getElementById('port-count').textContent = portfolio.length;
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('panel-' + name).classList.add('active');
+      document.getElementById('btn-tab-' + name).classList.add('active');
+      if (name === 'portfolio') renderPortfolio();
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch('./data/stocks_index.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const payload = await res.json();
+        allStocks = Array.isArray(payload.stocks) ? payload.stocks : [];
+        document.getElementById('market-count-badge').textContent = `${allStocks.length.toLocaleString()} 檔標的`;
+        document.getElementById('data-updated-at').textContent = `資料更新：${payload.updated_at || '未知'}`;
+      } catch (e) {
+        allStocks = [];
+        document.getElementById('market-count-badge').textContent = '尚未載入資料';
+        document.getElementById('data-updated-at').textContent = '請透過本機伺服器開啟（如 python -m http.server）';
+      }
+      renderScreener();
+      savePortfolio();
+    }
+
+    function getFilteredStocks() {
+      const kw = (document.getElementById('q-search').value || '').trim().toLowerCase();
+      const market = document.getElementById('q-market').value;
+      const minYield = parseFloat(document.getElementById('q-yield').value) || 0;
+      const maxPbRaw = document.getElementById('q-pb').value;
+      const maxPb = maxPbRaw === '' ? Infinity : parseFloat(maxPbRaw);
+      const sortBy = document.getElementById('q-sort').value;
+
+      const list = allStocks.filter(s => {
+        if (market !== 'all' && s.market !== market) return false;
+        if (kw && !(String(s.code).toLowerCase().includes(kw) || String(s.name).toLowerCase().includes(kw))) return false;
+        if (minYield > 0 && (s.yieldPct == null || s.yieldPct < minYield)) return false;
+        if (Number.isFinite(maxPb) && (s.pb == null || s.pb > maxPb)) return false;
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (sortBy === 'yieldDesc') return (b.yieldPct ?? -1) - (a.yieldPct ?? -1);
+        if (sortBy === 'pbAsc') return (a.pb ?? 9999) - (b.pb ?? 9999);
+        if (sortBy === 'priceAsc') return (a.price ?? 999999) - (b.price ?? 999999);
+        return String(a.code).localeCompare(String(b.code));
+      });
+      return list;
+    }
+
+    function resetPageAndRender() {
+      currentPage = 1;
+      renderScreener();
+    }
+
+    function changePage(delta) {
+      const total = getFilteredStocks().length;
+      const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      currentPage = Math.min(totalPages, Math.max(1, currentPage + delta));
+      renderScreener();
+    }
+
+    function renderScreener() {
+      const list = getFilteredStocks();
+      const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = list.slice(start, start + PAGE_SIZE);
+
+      document.getElementById('pager-info').textContent = `符合條件 ${list.length.toLocaleString()} 檔（每頁 ${PAGE_SIZE} 檔）`;
+      document.getElementById('page-indicator').textContent = `${currentPage} / ${totalPages}`;
+
+      const tbody = document.getElementById('stocks-tbody');
+      if (!pageItems.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center" style="padding:24px;color:#64748b;">無符合條件的標的</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = pageItems.map(s => `
+        <tr>
+          <td><strong>${escHtml(s.code)}</strong></td>
+          <td>${escHtml(s.name)}</td>
+          <td class="text-center">${escHtml(s.market)}</td>
+          <td class="text-right"><strong>${Number(s.price).toLocaleString()}</strong></td>
+          <td class="text-right">${s.pe != null ? escHtml(s.pe) : '-'}</td>
+          <td class="text-right">${s.pb != null ? escHtml(s.pb) : '-'}</td>
+          <td class="text-right">${s.yieldPct != null ? escHtml(s.yieldPct) + '%' : '-'}</td>
+          <td class="text-center"><button class="btn btn-outline" style="padding:5px 10px;" onclick="addToPortfolio('${escHtml(s.code)}')">+ 投組</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function addToPortfolio(code) {
+      const stock = allStocks.find(s => s.code === code);
+      if (!stock) return;
+      const existing = portfolio.find(p => p.code === code);
+      if (existing) {
+        existing.shares += 100;
+        showToast(`${stock.name} 已加碼 100 股`);
+      } else {
+        portfolio.push({ code: stock.code, shares: 100 });
+        showToast(`已加入 ${stock.name} (100 股)`);
+      }
+      savePortfolio();
+    }
+
+    function adjustShares(code, delta) {
+      const item = portfolio.find(p => p.code === code);
+      if (!item) return;
+      item.shares = Math.max(1, item.shares + delta);
+      savePortfolio();
+      renderPortfolio();
+    }
+
+    function removeFromPortfolio(code) {
+      portfolio = portfolio.filter(p => p.code !== code);
+      savePortfolio();
+      renderPortfolio();
+    }
+
+    function clearPortfolio() {
+      portfolio = [];
+      savePortfolio();
+      renderPortfolio();
+      showToast('已清空模擬投組');
+    }
+
+    function renderPortfolio() {
+      let totalCost = 0;
+      let totalDiv = 0;
+      const tbody = document.getElementById('port-tbody');
+
+      const rows = portfolio.map(p => {
+        const s = allStocks.find(x => x.code === p.code);
+        if (!s) return null;
+        const cost = Math.round(s.price * p.shares);
+        const y = s.yieldPct || 0;
+        const div = Math.round(cost * (y / 100));
+        totalCost += cost;
+        totalDiv += div;
+        return { s, shares: p.shares, cost, div };
+      }).filter(Boolean);
+
+      const avgYield = totalCost > 0 ? ((totalDiv / totalCost) * 100).toFixed(2) : '0.00';
+      document.getElementById('port-kpis').innerHTML = `
+        <div class="kpi-box"><div class="kpi-label">總投入成本</div><div class="kpi-val">NT$ ${totalCost.toLocaleString()}</div></div>
+        <div class="kpi-box"><div class="kpi-label">預估年現金股利</div><div class="kpi-val" style="color:var(--gold-500);">NT$ ${totalDiv.toLocaleString()}</div></div>
+        <div class="kpi-box"><div class="kpi-label">平均現金殖利率</div><div class="kpi-val up">${avgYield}%</div></div>
+      `;
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center" style="padding:24px;color:#64748b;">尚未加入任何標的</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${escHtml(r.s.code)} ${escHtml(r.s.name)}</strong></td>
+          <td class="text-right">${Number(r.s.price).toLocaleString()}</td>
+          <td class="text-center">
+            <button class="btn btn-outline" style="padding:2px 8px;" onclick="adjustShares('${escHtml(r.s.code)}', -100)">-100</button>
+            <strong style="margin:0 6px;">${r.shares.toLocaleString()}</strong>
+            <button class="btn btn-outline" style="padding:2px 8px;" onclick="adjustShares('${escHtml(r.s.code)}', 100)">+100</button>
+          </td>
+          <td class="text-right"><strong>$${r.cost.toLocaleString()}</strong></td>
+          <td class="text-right">$${r.div.toLocaleString()}</td>
+          <td class="text-center"><button class="btn btn-danger" style="padding:4px 8px;" onclick="removeFromPortfolio('${escHtml(r.s.code)}')">移除</button></td>
+        </tr>
+      `).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', loadData);
+  </script>
+</body>
+</html>
