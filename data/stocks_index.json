@@ -1,1 +1,139 @@
-
+{
+  "updated_at": "2026-12-17 17:00:00 (種子示範，執行 scripts/update_all_twse.py 即可更新全市場)",
+  "source": "TWSE OpenAPI Snapshot Seed",
+  "total_count": 12,
+  "stocks": [
+    {
+      "code": "2308",
+      "name": "台達電",
+      "market": "上市",
+      "price": 1035.0,
+      "volume": 0,
+      "change": 0,
+      "pb": 8.45,
+      "pe": null,
+      "yieldPct": 1.12
+    },
+    {
+      "code": "2317",
+      "name": "鴻海",
+      "market": "上市",
+      "price": 216.0,
+      "volume": 0,
+      "change": 0,
+      "pb": 1.54,
+      "pe": null,
+      "yieldPct": 3.32
+    },
+    {
+      "code": "2330",
+      "name": "台積電",
+      "market": "上市",
+      "price": 2090.0,
+      "volume": 0,
+      "change": 0,
+      "pb": 7.75,
+      "pe": null,
+      "yieldPct": 1.05
+    },
+    {
+      "code": "2379",
+      "name": "瑞昱",
+      "market": "上市",
+      "price": 680.0,
+      "volume": 0,
+      "change": 0,
+      "pb": 6.41,
+      "pe": null,
+      "yieldPct": 3.68
+    },
+    {
+      "code": "2382",
+      "name": "廣達",
+      "market": "上市",
+      "price": 270.5,
+      "volume": 0,
+      "change": 0,
+      "pb": 3.22,
+      "pe": null,
+      "yieldPct": 5.77
+    },
+    {
+      "code": "2454",
+      "name": "聯發科",
+      "market": "上市",
+      "price": 3610.0,
+      "volume": 0,
+      "change": 0,
+      "pb": 12.39,
+      "pe": null,
+      "yieldPct": 1.48
+    },
+    {
+      "code": "2474",
+      "name": "可成",
+      "market": "上市",
+      "price": 200.0,
+      "volume": 0,
+      "change": 0,
+      "pb": 0.8,
+      "pe": null,
+      "yieldPct": 5.14
+    },
+    {
+      "code": "2881",
+      "name": "富邦金",
+      "market": "上市",
+      "price": 130.5,
+      "volume": 0,
+      "change": 0,
+      "pb": 1.52,
+      "pe": null,
+      "yieldPct": 3.26
+    },
+    {
+      "code": "3008",
+      "name": "大立光",
+      "market": "上市",
+      "price": 4280.0,
+      "volume": 0,
+      "change": 0,
+      "pb": 2.93,
+      "pe": null,
+      "yieldPct": 1.87
+    },
+    {
+      "code": "3034",
+      "name": "聯詠",
+      "market": "上市",
+      "price": 433.5,
+      "volume": 0,
+      "change": 0,
+      "pb": 3.53,
+      "pe": null,
+      "yieldPct": 5.31
+    },
+    {
+      "code": "5434",
+      "name": "崇越",
+      "market": "上市",
+      "price": 419.5,
+      "volume": 0,
+      "change": 0,
+      "pb": 3.43,
+      "pe": null,
+      "yieldPct": 3.2
+    },
+    {
+      "code": "9917",
+      "name": "中保科",
+      "market": "上市",
+      "price": 105.0,
+      "volume": 0,
+      "change": 0,
+      "pb": 3.66,
+      "pe": null,
+      "yieldPct": 5.9
+    }
+  ]
+}
